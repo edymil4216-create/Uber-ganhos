@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uber Control Pro</title>
+    
+    <link rel="apple-touch-icon" href="https://flaticon.com">
+    <link rel="icon" href="https://flaticon.com">
+
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --uber-green: #05a35e;
+            --uber-white: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #333333;
+            --whatsapp: #25D366;
+        }
+
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--uber-white);
+            margin: 0; 
+            padding: 15px;
+        }
+
+        .container { 
+            max-width: 480px; 
+            margin: auto; 
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        header span {
+            color: var(--uber-green);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            background: #2b2b2b;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--uber-green);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-main {
+            background: var(--uber-green);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-whatsapp {
+            background: transparent;
+            border: 1px solid var(--whatsapp);
+            color: var(--whatsapp);
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* RESULTADOS */
+        .resumo-container {
+            background: #16241c;
+            border: 1px solid var(--uber-green);
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .resumo-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .resumo-row span:last-child {
+            font-weight: bold;
+        }
+
+        .lucro-total {
+            font-size: 1.4rem;
+            color: var(--uber-green);
+            text-align: center;
+            border-top: 1px solid #2d4a39;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        /* HISTÓRICO */
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .btn-edit {
+            background: #333;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--uber-white);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span>Performance Driver</span>
+        <h1>UBER CONTROL</h1>
+    </header>
+
+    <div class="card">
+        <label>📅 DATA DO PLANTÃO</label>
+        <input type="date" id="dataTrabalho" class="grid-full">
+        
+        <div class="grid" style="margin-top:15px;">
+            <div>
+                <label>🕒 INÍCIO</label>
+                <input type="time" id="horaInicio">
+            </div>
+            <div>
+                <label>🏁 TÉRMINO</label>
+                <input type="time" id="horaFim">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>💰 GANHO BRUTO (R$)</label>
+                <input type="number" id="ganhoBruto" placeholder="0,00">
+            </div>
+            <div>
+                <label>🚗 QTD CORRIDAS</label>
+                <input type="number" id="qtdCorridas" placeholder="0">
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div>
+                <label>⛽ COMBUSTÍVEL (R$/L)</label>
+                <input type="number" id="precoCombustivel" step="0.01" placeholder="5.89">
+            </div>
+            <div>
+                <label>📉 CONSUMO (KM/L)</label>
+                <input type="number" id="consumoCarro" placeholder="10.5">
+            </div>
+        </div>
+
+        <label>📍 KM RODADOS NO DIA</label>
+        <input type="number" id="kmRodado" placeholder="Ex: 210">
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>🍔 GASTOS RUA</label>
+                <input type="number" id="gastosRua" value="0">
+            </div>
+            <div>
+                <label>🛠️ MANUTENÇÃO/DIA</label>
+                <input type="number" id="manutencao" value="20">
+            </div>
+        </div>
+    </div>
+
+    <button onclick="calcular()" class="btn-main">GERAR FECHAMENTO DO DIA</button>
+    <button id="btnWhatsapp" class="btn-whatsapp" onclick="enviarWhatsapp()">ENVIAR RELATÓRIO WHATSAPP</button>
+
+    <div class="resumo-container" id="resultado">
+        <div class="resumo-row">
+            <span>Tempo de Trabalho:</span>
+            <span id="resTempo"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo Operacional:</span>
+            <span id="resCustoTotal" style="color: #ff6b6b;"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo por KM:</span>
+            <span id="resCustoKM"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Ganho por Hora:</span>
+            <span id="resPorHora"></span>
+        </div>
+        <div class="lucro-total">
+            <small style="font-size: 0.7rem; display: block; color: var(--text-secondary);">LUCRO LÍQUIDO (SOBROU)</small>
+            <span id="resDiario"></span>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">ÚLTIMOS 7 DIAS</div>
+        <div id="listaHistorico"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('dataTrabalho').valueAsDate = new Date();
+    let ultimoRelatorio = "";
+
+    function calcular() {
+        const d = {
+            data: document.getElementById('dataTrabalho').value,
+            hIni: document.getElementById('horaInicio').value,
+            hFim: document.getElementById('horaFim').value,
+            ganho: parseFloat(document.getElementById('ganhoBruto').value) || 0,
+            corridas: parseInt(document.getElementById('qtdCorridas').value) || 0,
+            comb: parseFloat(document.getElementById('precoCombustivel').value) || 0,
+            cons: parseFloat(document.getElementById('consumoCarro').value) || 1,
+            km: parseFloat(document.getElementById('kmRodado').value) || 0,
+            rua: parseFloat(document.getElementById('gastosRua').value) || 0,
+            manu: parseFloat(document.getElementById('manutencao').value) || 0
+        };
+
+        // Tempo
+        let diffH = 0;
+        let tTexto = "0h 0m";
+        if(d.hIni && d.hFim) {
+            const [h1, m1] = d.hIni.split(':').map(Number);
+            const [h2, m2] = d.hFim.split(':').map(Number);
+            let min = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if(min < 0) min += 1440;
+            diffH = min / 60;
+            tTexto = Math.floor(min/60) + "h " + (min%60) + "min";
+        }
+
+        const gasTotal = (d.km / d.cons) * d.comb;
+        const custos = gasTotal + d.rua + d.manu;
+        const lucro = d.ganho - custos;
+        const gHora = diffH > 0 ? (lucro / diffH).toFixed(2) : 0;
+
+        document.getElementById('resultado').style.display = 'block';
+        document.getElementById('btnWhatsapp').style.display = 'block';
+        document.getElementById('resTempo').innerText = tTexto;
+        document.getElementById('resCustoTotal').innerText = 'R$ ' + custos.toFixed(2);
+        document.getElementById('resCustoKM').innerText = 'R$ ' + (custos / (d.km || 1)).toFixed(2);
+        document.getElementById('resPorHora').innerText = 'R$ ' + gHora + '/h';
+        document.getElementById('resDiario').innerText = 'R$ ' + lucro.toFixed(2);
+
+        ultimoRelatorio = `*RESUMO UBER CONTROL*\n📅 Data: ${d.data.split('-').reverse().join('/')}\n⏱️ Tempo: ${tTexto}\n💰 Bruto: R$ ${d.ganho.toFixed(2)}\n⛽ Gasto: R$ ${custos.toFixed(2)}\n✅ *LUCRO: R$ ${lucro.toFixed(2)}*`;
+
+        salvar(d, lucro, tTexto);
+    }
+
+    function salvar(d, lucro, tempo) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        logs = logs.filter(l => l.data !== d.data);
+        logs.unshift({ ...d, lucro: lucro.toFixed(2), tempo });
+        if(logs.length > 7) logs.pop();
+        localStorage.setItem('uber_vFinal', JSON.stringify(logs));
+        render();
+    }
+
+    function editar(data) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const l = logs.find(item => item.data === data);
+        if(l) {
+            document.getElementById('dataTrabalho').value = l.data;
+            document.getElementById('horaInicio').value = l.hIni;
+            document.getElementById('horaFim').value = l.hFim;
+            document.getElementById('ganhoBruto').value = l.ganho;
+            document.getElementById('qtdCorridas').value = l.corridas;
+            document.getElementById('precoCombustivel').value = l.comb;
+            document.getElementById('consumoCarro').value = l.cons;
+            document.getElementById('kmRodado').value = l.km;
+            document.getElementById('gastosRua').value = l.rua;
+            document.getElementById('manutencao').value = l.manu;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    }
+
+    function render() {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const lista = document.getElementById('listaHistorico');
+        lista.innerHTML = '';
+        logs.forEach(l => {
+            lista.innerHTML += `
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:bold; font-size:0.9rem">${l.data.split('-').reverse().join('/')}</div>
+                    <div style="color:var(--uber-green); font-size:0.8rem">Lucro: R$ ${l.lucro}</div>
+                </div>
+                <div class="btn-edit" onclick="editar('${l.data}')">EDITAR</div>
+            </div>`;
+        });
+    }
+
+    function enviarWhatsapp() {
+        window.open(`https://whatsapp.com{encodeURIComponent(ultimoRelatorio)}`, '_blank');
+    }
+
+    window.onload = render;
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uber Control Pro</title>
+    
+    <link rel="apple-touch-icon" href="https://flaticon.com">
+    <link rel="icon" href="https://flaticon.com">
+
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --uber-green: #05a35e;
+            --uber-white: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #333333;
+            --whatsapp: #25D366;
+        }
+
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--uber-white);
+            margin: 0; 
+            padding: 15px;
+        }
+
+        .container { 
+            max-width: 480px; 
+            margin: auto; 
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        header span {
+            color: var(--uber-green);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            background: #2b2b2b;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--uber-green);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-main {
+            background: var(--uber-green);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-whatsapp {
+            background: transparent;
+            border: 1px solid var(--whatsapp);
+            color: var(--whatsapp);
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* RESULTADOS */
+        .resumo-container {
+            background: #16241c;
+            border: 1px solid var(--uber-green);
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .resumo-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .resumo-row span:last-child {
+            font-weight: bold;
+        }
+
+        .lucro-total {
+            font-size: 1.4rem;
+            color: var(--uber-green);
+            text-align: center;
+            border-top: 1px solid #2d4a39;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        /* HISTÓRICO */
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .btn-edit {
+            background: #333;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--uber-white);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span>Performance Driver</span>
+        <h1>UBER CONTROL</h1>
+    </header>
+
+    <div class="card">
+        <label>📅 DATA DO PLANTÃO</label>
+        <input type="date" id="dataTrabalho" class="grid-full">
+        
+        <div class="grid" style="margin-top:15px;">
+            <div>
+                <label>🕒 INÍCIO</label>
+                <input type="time" id="horaInicio">
+            </div>
+            <div>
+                <label>🏁 TÉRMINO</label>
+                <input type="time" id="horaFim">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>💰 GANHO BRUTO (R$)</label>
+                <input type="number" id="ganhoBruto" placeholder="0,00">
+            </div>
+            <div>
+                <label>🚗 QTD CORRIDAS</label>
+                <input type="number" id="qtdCorridas" placeholder="0">
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div>
+                <label>⛽ COMBUSTÍVEL (R$/L)</label>
+                <input type="number" id="precoCombustivel" step="0.01" placeholder="5.89">
+            </div>
+            <div>
+                <label>📉 CONSUMO (KM/L)</label>
+                <input type="number" id="consumoCarro" placeholder="10.5">
+            </div>
+        </div>
+
+        <label>📍 KM RODADOS NO DIA</label>
+        <input type="number" id="kmRodado" placeholder="Ex: 210">
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>🍔 GASTOS RUA</label>
+                <input type="number" id="gastosRua" value="0">
+            </div>
+            <div>
+                <label>🛠️ MANUTENÇÃO/DIA</label>
+                <input type="number" id="manutencao" value="20">
+            </div>
+        </div>
+    </div>
+
+    <button onclick="calcular()" class="btn-main">GERAR FECHAMENTO DO DIA</button>
+    <button id="btnWhatsapp" class="btn-whatsapp" onclick="enviarWhatsapp()">ENVIAR RELATÓRIO WHATSAPP</button>
+
+    <div class="resumo-container" id="resultado">
+        <div class="resumo-row">
+            <span>Tempo de Trabalho:</span>
+            <span id="resTempo"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo Operacional:</span>
+            <span id="resCustoTotal" style="color: #ff6b6b;"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo por KM:</span>
+            <span id="resCustoKM"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Ganho por Hora:</span>
+            <span id="resPorHora"></span>
+        </div>
+        <div class="lucro-total">
+            <small style="font-size: 0.7rem; display: block; color: var(--text-secondary);">LUCRO LÍQUIDO (SOBROU)</small>
+            <span id="resDiario"></span>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">ÚLTIMOS 7 DIAS</div>
+        <div id="listaHistorico"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('dataTrabalho').valueAsDate = new Date();
+    let ultimoRelatorio = "";
+
+    function calcular() {
+        const d = {
+            data: document.getElementById('dataTrabalho').value,
+            hIni: document.getElementById('horaInicio').value,
+            hFim: document.getElementById('horaFim').value,
+            ganho: parseFloat(document.getElementById('ganhoBruto').value) || 0,
+            corridas: parseInt(document.getElementById('qtdCorridas').value) || 0,
+            comb: parseFloat(document.getElementById('precoCombustivel').value) || 0,
+            cons: parseFloat(document.getElementById('consumoCarro').value) || 1,
+            km: parseFloat(document.getElementById('kmRodado').value) || 0,
+            rua: parseFloat(document.getElementById('gastosRua').value) || 0,
+            manu: parseFloat(document.getElementById('manutencao').value) || 0
+        };
+
+        // Tempo
+        let diffH = 0;
+        let tTexto = "0h 0m";
+        if(d.hIni && d.hFim) {
+            const [h1, m1] = d.hIni.split(':').map(Number);
+            const [h2, m2] = d.hFim.split(':').map(Number);
+            let min = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if(min < 0) min += 1440;
+            diffH = min / 60;
+            tTexto = Math.floor(min/60) + "h " + (min%60) + "min";
+        }
+
+        const gasTotal = (d.km / d.cons) * d.comb;
+        const custos = gasTotal + d.rua + d.manu;
+        const lucro = d.ganho - custos;
+        const gHora = diffH > 0 ? (lucro / diffH).toFixed(2) : 0;
+
+        document.getElementById('resultado').style.display = 'block';
+        document.getElementById('btnWhatsapp').style.display = 'block';
+        document.getElementById('resTempo').innerText = tTexto;
+        document.getElementById('resCustoTotal').innerText = 'R$ ' + custos.toFixed(2);
+        document.getElementById('resCustoKM').innerText = 'R$ ' + (custos / (d.km || 1)).toFixed(2);
+        document.getElementById('resPorHora').innerText = 'R$ ' + gHora + '/h';
+        document.getElementById('resDiario').innerText = 'R$ ' + lucro.toFixed(2);
+
+        ultimoRelatorio = `*RESUMO UBER CONTROL*\n📅 Data: ${d.data.split('-').reverse().join('/')}\n⏱️ Tempo: ${tTexto}\n💰 Bruto: R$ ${d.ganho.toFixed(2)}\n⛽ Gasto: R$ ${custos.toFixed(2)}\n✅ *LUCRO: R$ ${lucro.toFixed(2)}*`;
+
+        salvar(d, lucro, tTexto);
+    }
+
+    function salvar(d, lucro, tempo) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        logs = logs.filter(l => l.data !== d.data);
+        logs.unshift({ ...d, lucro: lucro.toFixed(2), tempo });
+        if(logs.length > 7) logs.pop();
+        localStorage.setItem('uber_vFinal', JSON.stringify(logs));
+        render();
+    }
+
+    function editar(data) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const l = logs.find(item => item.data === data);
+        if(l) {
+            document.getElementById('dataTrabalho').value = l.data;
+            document.getElementById('horaInicio').value = l.hIni;
+            document.getElementById('horaFim').value = l.hFim;
+            document.getElementById('ganhoBruto').value = l.ganho;
+            document.getElementById('qtdCorridas').value = l.corridas;
+            document.getElementById('precoCombustivel').value = l.comb;
+            document.getElementById('consumoCarro').value = l.cons;
+            document.getElementById('kmRodado').value = l.km;
+            document.getElementById('gastosRua').value = l.rua;
+            document.getElementById('manutencao').value = l.manu;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    }
+
+    function render() {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const lista = document.getElementById('listaHistorico');
+        lista.innerHTML = '';
+        logs.forEach(l => {
+            lista.innerHTML += `
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:bold; font-size:0.9rem">${l.data.split('-').reverse().join('/')}</div>
+                    <div style="color:var(--uber-green); font-size:0.8rem">Lucro: R$ ${l.lucro}</div>
+                </div>
+                <div class="btn-edit" onclick="editar('${l.data}')">EDITAR</div>
+            </div>`;
+        });
+    }
+
+    function enviarWhatsapp() {
+        window.open(`https://whatsapp.com{encodeURIComponent(ultimoRelatorio)}`, '_blank');
+    }
+
+    window.onload = render;
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uber Control Pro</title>
+    
+    <link rel="apple-touch-icon" href="https://flaticon.com">
+    <link rel="icon" href="https://flaticon.com">
+
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --uber-green: #05a35e;
+            --uber-white: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #333333;
+            --whatsapp: #25D366;
+        }
+
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--uber-white);
+            margin: 0; 
+            padding: 15px;
+        }
+
+        .container { 
+            max-width: 480px; 
+            margin: auto; 
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        header span {
+            color: var(--uber-green);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            background: #2b2b2b;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--uber-green);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-main {
+            background: var(--uber-green);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-whatsapp {
+            background: transparent;
+            border: 1px solid var(--whatsapp);
+            color: var(--whatsapp);
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* RESULTADOS */
+        .resumo-container {
+            background: #16241c;
+            border: 1px solid var(--uber-green);
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .resumo-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .resumo-row span:last-child {
+            font-weight: bold;
+        }
+
+        .lucro-total {
+            font-size: 1.4rem;
+            color: var(--uber-green);
+            text-align: center;
+            border-top: 1px solid #2d4a39;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        /* HISTÓRICO */
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .btn-edit {
+            background: #333;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            color: var(--uber-white);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span>Performance Driver</span>
+        <h1>UBER CONTROL</h1>
+    </header>
+
+    <div class="card">
+        <label>📅 DATA DO PLANTÃO</label>
+        <input type="date" id="dataTrabalho" class="grid-full">
+        
+        <div class="grid" style="margin-top:15px;">
+            <div>
+                <label>🕒 INÍCIO</label>
+                <input type="time" id="horaInicio">
+            </div>
+            <div>
+                <label>🏁 TÉRMINO</label>
+                <input type="time" id="horaFim">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>💰 GANHO BRUTO (R$)</label>
+                <input type="number" id="ganhoBruto" placeholder="0,00">
+            </div>
+            <div>
+                <label>🚗 QTD CORRIDAS</label>
+                <input type="number" id="qtdCorridas" placeholder="0">
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div>
+                <label>⛽ COMBUSTÍVEL (R$/L)</label>
+                <input type="number" id="precoCombustivel" step="0.01" placeholder="5.89">
+            </div>
+            <div>
+                <label>📉 CONSUMO (KM/L)</label>
+                <input type="number" id="consumoCarro" placeholder="10.5">
+            </div>
+        </div>
+
+        <label>📍 KM RODADOS NO DIA</label>
+        <input type="number" id="kmRodado" placeholder="Ex: 210">
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div>
+                <label>🍔 GASTOS RUA</label>
+                <input type="number" id="gastosRua" value="0">
+            </div>
+            <div>
+                <label>🛠️ MANUTENÇÃO/DIA</label>
+                <input type="number" id="manutencao" value="20">
+            </div>
+        </div>
+    </div>
+
+    <button onclick="calcular()" class="btn-main">GERAR FECHAMENTO DO DIA</button>
+    <button id="btnWhatsapp" class="btn-whatsapp" onclick="enviarWhatsapp()">ENVIAR RELATÓRIO WHATSAPP</button>
+
+    <div class="resumo-container" id="resultado">
+        <div class="resumo-row">
+            <span>Tempo de Trabalho:</span>
+            <span id="resTempo"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo Operacional:</span>
+            <span id="resCustoTotal" style="color: #ff6b6b;"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Custo por KM:</span>
+            <span id="resCustoKM"></span>
+        </div>
+        <div class="resumo-row">
+            <span>Ganho por Hora:</span>
+            <span id="resPorHora"></span>
+        </div>
+        <div class="lucro-total">
+            <small style="font-size: 0.7rem; display: block; color: var(--text-secondary);">LUCRO LÍQUIDO (SOBROU)</small>
+            <span id="resDiario"></span>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">ÚLTIMOS 7 DIAS</div>
+        <div id="listaHistorico"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('dataTrabalho').valueAsDate = new Date();
+    let ultimoRelatorio = "";
+
+    function calcular() {
+        const d = {
+            data: document.getElementById('dataTrabalho').value,
+            hIni: document.getElementById('horaInicio').value,
+            hFim: document.getElementById('horaFim').value,
+            ganho: parseFloat(document.getElementById('ganhoBruto').value) || 0,
+            corridas: parseInt(document.getElementById('qtdCorridas').value) || 0,
+            comb: parseFloat(document.getElementById('precoCombustivel').value) || 0,
+            cons: parseFloat(document.getElementById('consumoCarro').value) || 1,
+            km: parseFloat(document.getElementById('kmRodado').value) || 0,
+            rua: parseFloat(document.getElementById('gastosRua').value) || 0,
+            manu: parseFloat(document.getElementById('manutencao').value) || 0
+        };
+
+        // Tempo
+        let diffH = 0;
+        let tTexto = "0h 0m";
+        if(d.hIni && d.hFim) {
+            const [h1, m1] = d.hIni.split(':').map(Number);
+            const [h2, m2] = d.hFim.split(':').map(Number);
+            let min = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if(min < 0) min += 1440;
+            diffH = min / 60;
+            tTexto = Math.floor(min/60) + "h " + (min%60) + "min";
+        }
+
+        const gasTotal = (d.km / d.cons) * d.comb;
+        const custos = gasTotal + d.rua + d.manu;
+        const lucro = d.ganho - custos;
+        const gHora = diffH > 0 ? (lucro / diffH).toFixed(2) : 0;
+
+        document.getElementById('resultado').style.display = 'block';
+        document.getElementById('btnWhatsapp').style.display = 'block';
+        document.getElementById('resTempo').innerText = tTexto;
+        document.getElementById('resCustoTotal').innerText = 'R$ ' + custos.toFixed(2);
+        document.getElementById('resCustoKM').innerText = 'R$ ' + (custos / (d.km || 1)).toFixed(2);
+        document.getElementById('resPorHora').innerText = 'R$ ' + gHora + '/h';
+        document.getElementById('resDiario').innerText = 'R$ ' + lucro.toFixed(2);
+
+        ultimoRelatorio = `*RESUMO UBER CONTROL*\n📅 Data: ${d.data.split('-').reverse().join('/')}\n⏱️ Tempo: ${tTexto}\n💰 Bruto: R$ ${d.ganho.toFixed(2)}\n⛽ Gasto: R$ ${custos.toFixed(2)}\n✅ *LUCRO: R$ ${lucro.toFixed(2)}*`;
+
+        salvar(d, lucro, tTexto);
+    }
+
+    function salvar(d, lucro, tempo) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        logs = logs.filter(l => l.data !== d.data);
+        logs.unshift({ ...d, lucro: lucro.toFixed(2), tempo });
+        if(logs.length > 7) logs.pop();
+        localStorage.setItem('uber_vFinal', JSON.stringify(logs));
+        render();
+    }
+
+    function editar(data) {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const l = logs.find(item => item.data === data);
+        if(l) {
+            document.getElementById('dataTrabalho').value = l.data;
+            document.getElementById('horaInicio').value = l.hIni;
+            document.getElementById('horaFim').value = l.hFim;
+            document.getElementById('ganhoBruto').value = l.ganho;
+            document.getElementById('qtdCorridas').value = l.corridas;
+            document.getElementById('precoCombustivel').value = l.comb;
+            document.getElementById('consumoCarro').value = l.cons;
+            document.getElementById('kmRodado').value = l.km;
+            document.getElementById('gastosRua').value = l.rua;
+            document.getElementById('manutencao').value = l.manu;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    }
+
+    function render() {
+        let logs = JSON.parse(localStorage.getItem('uber_vFinal')) || [];
+        const lista = document.getElementById('listaHistorico');
+        lista.innerHTML = '';
+        logs.forEach(l => {
+            lista.innerHTML += `
+            <div class="history-item">
+                <div>
+                    <div style="font-weight:bold; font-size:0.9rem">${l.data.split('-').reverse().join('/')}</div>
+                    <div style="color:var(--uber-green); font-size:0.8rem">Lucro: R$ ${l.lucro}</div>
+                </div>
+                <div class="btn-edit" onclick="editar('${l.data}')">EDITAR</div>
+            </div>`;
+        });
+    }
+
+    function enviarWhatsapp() {
+        window.open(`https://whatsapp.com{encodeURIComponent(ultimoRelatorio)}`, '_blank');
+    }
+
+    window.onload = render;
+</script>
+
+</body>
+</html>
